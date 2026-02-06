@@ -134,10 +134,14 @@ To get a local copy up and running, follow these simple steps.
 
 ---
 
-<div align="center">
-  <p>
-    <span style="background: -webkit-linear-gradient(45deg, #3498db, #9b59b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold; font-size: 1.2em;">
-      TABLAWY
-    </span>
+<div align="center" style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid hsl(var(--border));">
+  <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; color: hsl(var(--muted-foreground));">
+    Developed with passion by
   </p>
+  <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 20px; font-weight: 600; margin-top: 0.25rem; background: linear-gradient(to right, hsl(var(--foreground)), hsl(var(--muted-foreground))); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+    Tablawy
+  </p>
+  <a href="https://vercel.com/?utm_source=ikitchen&utm_campaign=oss" target="_blank" rel="noopener noreferrer" style="margin-top: 1.5rem; display: inline-block;">
+    <img src="https://www.datocms-assets.com/31049/1618983297-powered-by-vercel.svg" alt="Powered by Vercel" />
+  </a>
 </div>
