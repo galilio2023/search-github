@@ -21,6 +21,10 @@ export type User = {
   avatarUrl: string;
   bio: string;
   url: string;
+  location: string;
+  company: string;
+  twitterUsername: string;
+  websiteUrl: string;
   repositories: {
     totalCount: number;
     nodes: Repository[];
