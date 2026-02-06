@@ -135,5 +135,9 @@ To get a local copy up and running, follow these simple steps.
 ---
 
 <div align="center">
-  <p>TABLAWY</p>
+  <p>
+    <span style="background: -webkit-linear-gradient(45deg, #3498db, #9b59b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold; font-size: 1.2em;">
+      TABLAWY
+    </span>
+  </p>
 </div>
