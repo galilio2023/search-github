@@ -34,7 +34,7 @@ const ForkedRepos = ({ repositories }: { repositories: Repository[] }) => {
           <YAxis dataKey="count" />
           <ChartTooltip content={<ChartTooltipContent />} />
           <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-            {mostForkedRepos.map((entry, index) => (
+            {mostForkedRepos.map((_, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
             ))}
           </Bar>

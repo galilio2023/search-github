@@ -4,6 +4,7 @@ export const GET_USER = gql`
   query ($login: String!) {
     user(login: $login) {
       name
+      login
       avatarUrl
       bio
       url

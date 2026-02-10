@@ -20,7 +20,7 @@ const App = () => {
           
           <div className="flex items-center gap-4">
             <a 
-              href="https://github.com" 
+              href="https://docs.github.com/en/graphql"
               target="_blank" 
               rel="noreferrer"
               className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"

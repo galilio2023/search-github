@@ -37,7 +37,7 @@ const UsedLanguages = ({ repositories }: { repositories: Repository[] }) => {
             fill="#8884d8"
             label
           >
-            {popularLanguages.map((entry, index) => (
+            {popularLanguages.map((_, index) => (
               <Cell
                 key={`cell-${index}`}
                 fill={COLORS[index % COLORS.length]}

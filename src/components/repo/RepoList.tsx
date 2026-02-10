@@ -1,7 +1,7 @@
 import { Repository } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Star, GitFork, Eye } from "lucide-react";
+import { Star, GitFork } from "lucide-react";
 
 type RepoListProps = {
   repositories: Repository[];

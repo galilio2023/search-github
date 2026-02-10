@@ -19,6 +19,7 @@ const UserProfile = ({ userName }: UserProfileProps) => {
   const {
     avatarUrl,
     name,
+    login,
     bio,
     url,
     location,
@@ -39,6 +40,7 @@ const UserProfile = ({ userName }: UserProfileProps) => {
           bio={bio}
           url={url}
           name={name}
+          login={login}
           location={location}
           company={company}
           twitterUsername={twitterUsername}

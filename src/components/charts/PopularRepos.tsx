@@ -30,12 +30,12 @@ const PopularRepos = ({ repositories }: { repositories: Repository[] }) => {
             tickLine={false}
             tickMargin={10}
             width={100}
-            tickFormatter={(value) => value.length > 10 ? `${value.slice(0, 10)}...` : value}
+            tickFormatter={(value) => value.length > 15 ? `${value.slice(0, 15)}...` : value}
           />
           <XAxis dataKey="stars" type="number" hide />
           <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
           <Bar dataKey="stars" radius={4} barSize={32}>
-            {popularRepos.map((entry, index) => (
+            {popularRepos.map((_, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
             ))}
           </Bar>

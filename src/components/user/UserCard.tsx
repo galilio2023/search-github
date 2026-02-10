@@ -1,10 +1,11 @@
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader } from "../ui/card";
-import { User, MapPin, Building2, Link as LinkIcon, Twitter } from "lucide-react";
+import { MapPin, Building2, Link as LinkIcon, Twitter } from "lucide-react";
 
 type UserCardProps = {
   avatarUrl: string;
   name: string;
+  login: string;
   bio: string;
   url: string;
   location: string;
@@ -16,6 +17,7 @@ type UserCardProps = {
 const UserCard = ({
   avatarUrl,
   name,
+  login,
   bio,
   url,
   location,
@@ -34,7 +36,7 @@ const UserCard = ({
           />
         </div>
         <h2 className="text-2xl font-bold tracking-tight">{name || "User"}</h2>
-        <p className="text-muted-foreground text-sm">@{url.split('/').pop()}</p>
+        <p className="text-muted-foreground text-sm">@{login}</p>
       </CardHeader>
       
       <CardContent className="space-y-6">

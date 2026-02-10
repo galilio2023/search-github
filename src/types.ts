@@ -18,6 +18,7 @@ export type Repository = {
 
 export type User = {
   name: string;
+  login: string;
   avatarUrl: string;
   bio: string;
   url: string;

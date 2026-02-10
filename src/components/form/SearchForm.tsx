@@ -21,7 +21,20 @@ const SearchForm = ({ userName, setUserName }: SearchFormProps) => {
   useEffect(() => {
     const saved = localStorage.getItem("github_recent_searches");
     if (saved) {
-      setRecentSearches(JSON.parse(saved));
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setRecentSearches(parsed);
+        } else {
+          // If data is not an array, reset it
+          setRecentSearches([]);
+          localStorage.removeItem("github_recent_searches");
+        }
+      } catch (error) {
+        console.error("Failed to parse recent searches from localStorage:", error);
+        setRecentSearches([]);
+        localStorage.removeItem("github_recent_searches");
+      }
     }
   }, []);
 
