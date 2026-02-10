@@ -1,11 +1,7 @@
 import { Repository } from "@/types";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Star, GitFork } from "lucide-react";
 
 type RepoListProps = {
   repositories: Repository[];
@@ -13,34 +9,55 @@ type RepoListProps = {
 
 const RepoList = ({ repositories }: RepoListProps) => {
   return (
-    <div>
-      <h2 className="text-2xl font-semibold text-center mb-4">
-        Popular Repositories
-      </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {repositories.map((repo) => (
-          <Card key={repo.name}>
-            <CardHeader>
-              <CardTitle>
-                <a href={repo.url} target="_blank" rel="noreferrer">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold tracking-tight">Latest Repositories</h2>
+        <Badge variant="secondary">{repositories.length} Total</Badge>
+      </div>
+      
+      <ScrollArea className="h-[400px] rounded-md border p-4">
+        <div className="space-y-4">
+          {repositories.map((repo) => (
+            <div
+              key={repo.name}
+              className="flex flex-col space-y-2 p-4 rounded-lg border bg-card text-card-foreground shadow-sm hover:shadow-md transition-all"
+            >
+              <div className="flex items-center justify-between">
+                <a 
+                  href={repo.url} 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="font-semibold hover:underline text-primary text-lg"
+                >
                   {repo.name}
                 </a>
-              </CardTitle>
-              <CardDescription>{repo.description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex justify-between">
-                <span>
-                  Stars: {repo.stargazerCount}
-                </span>
-                <span>
-                  Forks: {repo.forkCount}
-                </span>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4" />
+                    <span>{repo.stargazerCount}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <GitFork className="w-4 h-4" />
+                    <span>{repo.forkCount}</span>
+                  </div>
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              
+              <p className="text-sm text-muted-foreground line-clamp-2">
+                {repo.description || "No description available"}
+              </p>
+              
+              <div className="flex gap-2 pt-2">
+                {repo.languages.edges.map((lang) => (
+                  <Badge key={lang.node.name} variant="outline" className="text-xs">
+                    {lang.node.name}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
     </div>
   );
 };

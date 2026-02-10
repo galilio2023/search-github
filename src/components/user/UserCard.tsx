@@ -1,10 +1,11 @@
 import { Button } from "../ui/button";
-import { Card, CardDescription, CardTitle, CardHeader } from "../ui/card";
-import { FaMapMarkerAlt, FaBuilding, FaTwitter, FaLink } from "react-icons/fa";
+import { Card, CardContent, CardHeader } from "../ui/card";
+import { MapPin, Building2, Link as LinkIcon, Twitter } from "lucide-react";
 
 type UserCardProps = {
   avatarUrl: string;
   name: string;
+  login: string;
   bio: string;
   url: string;
   location: string;
@@ -12,9 +13,11 @@ type UserCardProps = {
   twitterUsername: string;
   websiteUrl: string;
 };
+
 const UserCard = ({
   avatarUrl,
   name,
+  login,
   bio,
   url,
   location,
@@ -23,49 +26,64 @@ const UserCard = ({
   websiteUrl,
 }: UserCardProps) => {
   return (
-    <Card className="w-full lg:w-1/2 mb-8">
-      <CardHeader className="flex-row gap-x-8 items-center">
-        <img
-          src={avatarUrl}
-          alt={name}
-          className="w-36 h-36 rounded object-cover"
-        />
-        <div className="flex flex-col gap-y-2">
-          <CardTitle>{name || "coding Addict"}</CardTitle>
-          <CardDescription>
-            {bio || "Passionate about coding and technology"}
-          </CardDescription>
-          <div className="flex items-center gap-x-2">
-            <FaMapMarkerAlt />
-            <span>{location || "Not Available"}</span>
-          </div>
-          <div className="flex items-center gap-x-2">
-            <FaBuilding />
-            <span>{company || "Not Available"}</span>
-          </div>
-          <div className="flex items-center gap-x-2">
-            <FaTwitter />
-            <a
-              href={`https://twitter.com/${twitterUsername}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {twitterUsername || "Not Available"}
-            </a>
-          </div>
-          <div className="flex items-center gap-x-2">
-            <FaLink />
-            <a href={websiteUrl} target="_blank" rel="noreferrer">
-              {websiteUrl || "Not Available"}
-            </a>
-          </div>
-          <Button asChild size="sm" className="w-1/2 mt-2">
-            <a href={url} target="_blank" rel="noreferrer">
-              Follow
-            </a>
-          </Button>
+    <Card className="w-full h-full border-none shadow-none bg-transparent lg:bg-card lg:border lg:shadow-sm">
+      <CardHeader className="flex flex-col items-center text-center pb-2">
+        <div className="relative w-32 h-32 mb-4">
+          <img
+            src={avatarUrl}
+            alt={name}
+            className="w-full h-full rounded-full object-cover border-4 border-background shadow-lg"
+          />
         </div>
+        <h2 className="text-2xl font-bold tracking-tight">{name || "User"}</h2>
+        <p className="text-muted-foreground text-sm">@{login}</p>
       </CardHeader>
+      
+      <CardContent className="space-y-6">
+        {bio && (
+          <p className="text-center text-sm text-muted-foreground leading-relaxed">
+            {bio}
+          </p>
+        )}
+        
+        <div className="space-y-3 text-sm">
+          <div className="flex items-center gap-3 text-muted-foreground">
+            <Building2 className="w-4 h-4" />
+            <span className="truncate">{company || "Not Available"}</span>
+          </div>
+          <div className="flex items-center gap-3 text-muted-foreground">
+            <MapPin className="w-4 h-4" />
+            <span className="truncate">{location || "Not Available"}</span>
+          </div>
+          {websiteUrl && (
+            <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
+              <LinkIcon className="w-4 h-4" />
+              <a href={websiteUrl} target="_blank" rel="noreferrer" className="truncate hover:underline">
+                {websiteUrl}
+              </a>
+            </div>
+          )}
+          {twitterUsername && (
+            <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
+              <Twitter className="w-4 h-4" />
+              <a 
+                href={`https://twitter.com/${twitterUsername}`} 
+                target="_blank" 
+                rel="noreferrer"
+                className="truncate hover:underline"
+              >
+                @{twitterUsername}
+              </a>
+            </div>
+          )}
+        </div>
+
+        <Button asChild className="w-full" size="lg">
+          <a href={url} target="_blank" rel="noreferrer">
+            View on GitHub
+          </a>
+        </Button>
+      </CardContent>
     </Card>
   );
 };

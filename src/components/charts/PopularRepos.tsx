@@ -1,6 +1,6 @@
 import { type Repository } from "@/types";
 import { calculateMostStarredRepos } from "@/utils";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Cell } from "recharts";
 import {
   ChartConfig,
   ChartContainer,
@@ -8,30 +8,37 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
+const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#0088FE"];
+
 const PopularRepos = ({ repositories }: { repositories: Repository[] }) => {
   const popularRepos = calculateMostStarredRepos(repositories);
   const chartConfig = {
     repo: {
       label: "Repository",
-      color: "#e11c47",
     },
   } satisfies ChartConfig;
 
   return (
     <div>
       <h2 className="text-2xl font-semibold text-center mb-4">Popular Repos</h2>
-      <ChartContainer config={chartConfig} className="h-100 w-full">
-        <BarChart accessibilityLayer data={popularRepos}>
-          <CartesianGrid vertical={false} />
-          <XAxis
+      <ChartContainer config={chartConfig} className="h-[350px] w-full">
+        <BarChart accessibilityLayer data={popularRepos} layout="vertical" margin={{ left: 0 }}>
+          <CartesianGrid horizontal={false} />
+          <YAxis
             dataKey="repo"
+            type="category"
             tickLine={false}
             tickMargin={10}
-            tickFormatter={(value) => value.slice(0, 10)}
+            width={100}
+            tickFormatter={(value) => value.length > 15 ? `${value.slice(0, 15)}...` : value}
           />
-          <YAxis dataKey="stars" />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar dataKey="stars" fill="var(--color-repo)" radius={4} />
+          <XAxis dataKey="stars" type="number" hide />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+          <Bar dataKey="stars" radius={4} barSize={32}>
+            {popularRepos.map((_, index) => (
+              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            ))}
+          </Bar>
         </BarChart>
       </ChartContainer>
     </div>
