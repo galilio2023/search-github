@@ -6,6 +6,7 @@ import PopularRepos from "../charts/PopularRepos";
 import UsedLanguages from "../charts/UsedLanguages";
 import Loading from "./Loading";
 import RepoList from "../repo/RepoList";
+import { AlertCircle } from "lucide-react";
 
 type UserProfileProps = {
   userName: string;
@@ -14,8 +15,35 @@ const UserProfile = ({ userName }: UserProfileProps) => {
   const { data, loading, error } = useUser(userName);
 
   if (loading) return <Loading />;
-  if (error) return <h2 className="text-xl">{error.message}</h2>;
-  if (!data) return <h2 className="text-xl ">User not found</h2>;
+  
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+        <div className="p-4 rounded-full bg-destructive/10 text-destructive">
+          <AlertCircle className="w-12 h-12" />
+        </div>
+        <h2 className="text-2xl font-semibold tracking-tight">Something went wrong</h2>
+        <p className="text-muted-foreground max-w-md">
+          {error.message}
+        </p>
+      </div>
+    );
+  }
+
+  if (!data || !data.user) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+        <div className="p-4 rounded-full bg-muted">
+          <AlertCircle className="w-12 h-12 text-muted-foreground" />
+        </div>
+        <h2 className="text-2xl font-semibold tracking-tight">User Not Found</h2>
+        <p className="text-muted-foreground max-w-md">
+          We couldn't find a GitHub user with the username "{userName}". Please check the spelling and try again.
+        </p>
+      </div>
+    );
+  }
+
   const {
     avatarUrl,
     name,
