@@ -1,8 +1,8 @@
 <div align="center">
   <img src="src/assets/tablawy-logo.png" alt="Tablawy Logo" width="150"/>
-  <h1>Search GitHub Users</h1>
+  <h1>GitStats - Professional GitHub Analytics</h1>
   <p>
-    A modern web application that allows you to search for GitHub users and visualize their profile data. Built with React, Vite, GraphQL, and Apollo Client.
+    A modern, data-driven dashboard that visualizes GitHub user profiles, repositories, and coding habits. Built with React, Vite, GraphQL, and Apollo Client.
   </p>
 </div>
 
@@ -20,117 +20,97 @@
 
 ---
 
-## 🚀 Live Preview
+## 🚀 Project Overview
 
-> **Note**: To make this section shine, replace the image below with a screenshot or a GIF of your running application!
+**GitStats** transforms raw GitHub data into a beautiful, actionable dashboard. It is designed for recruiters, engineering managers, and developers who need a quick, visual summary of a GitHub profile.
 
-![Project Preview](https://via.placeholder.com/800x400.png?text=Your+Project+Screenshot+Here)
+### ✨ Key Features
+
+*   **📊 Smart Dashboard**: A responsive grid layout that organizes data into logical sections (Profile, Stats, Charts, Repos).
+*   **📈 Advanced Visualization**:
+    *   **Language Distribution**: Interactive Pie Chart showing top languages.
+    *   **Popular Repos**: Horizontal Bar Chart highlighting most-starred projects.
+    *   **Engagement**: Vertical Bar Chart for most-forked repositories.
+*   **🧠 Smart Search**:
+    *   Remembers your **Recent Searches** for quick access.
+    *   Instant "Clear" functionality.
+*   **🎨 Professional UI**:
+    *   **"Slate & Indigo" Theme**: A clean, enterprise-grade color palette.
+    *   **Sticky Header**: Glassmorphism effect for a modern feel.
+    *   **Loading Skeletons**: Smooth UI transitions without layout shifts.
+*   **⚡ High Performance**: Powered by Apollo Client caching and GraphQL efficient data fetching.
 
 ---
 
-## ✨ Key Features
+## ⚙️ Architecture & Tech Stack
 
-*   **🔍 User Search**: Find any user on GitHub by their username.
-*   **👤 Detailed Profile**: View comprehensive user information, including bio, location, company, and social links.
-*   **📊 Data Visualization**: See a user's most popular repositories, most forked projects, and top languages displayed in clean, interactive charts.
-*   **✅ Error Handling**: Graceful error handling for not-found users and API issues.
-*   **🦴 Loading States**: Smooth loading skeletons provide a better user experience while data is being fetched.
-*   **📱 Responsive Design**: A clean and accessible UI that works on all devices, thanks to Tailwind CSS.
+This project uses a modern stack to ensure performance, type safety, and maintainability.
 
----
+### 1. The Data Layer: GraphQL & Apollo
+Instead of multiple REST API calls, we use **GraphQL** to fetch all required data (User Profile + Repositories + Languages) in a **single request**.
+*   **Apollo Client** manages the connection, caching, and state.
+*   **Custom Hook (`useUser`)** abstracts the data fetching logic, keeping components clean.
 
-## ⚙️ How It Works: The Tech Under the Hood
+### 2. The UI Layer: React & Tailwind
+*   **Component-Based**: Modular components (`UserCard`, `StatsContainer`, `RepoList`) make the code easy to maintain.
+*   **Shadcn UI**: We use accessible primitives (Cards, Buttons, Inputs) styled with Tailwind CSS for a consistent look.
+*   **Recharts**: A composable charting library used for all data visualizations.
 
-This project demonstrates a powerful and efficient way to handle data in a modern web application. Here’s a breakdown of the key technologies and how they work together.
-
-### What is GraphQL?
-
-Instead of relying on multiple REST endpoints that return fixed data structures (e.g., `/user`, `/user/repos`), we use GraphQL. It's a query language for your API that allows you to ask for exactly the data you need in a single request.
-
-> **The Query:** Our GraphQL query, defined in `src/queries.ts`, specifies all the user data we need. This single, efficient query fetches the user's profile, repository stats, and more, all in one go.
-
-```graphql
-// src/queries.ts
-query ($login: String!) {
-  user(login: $login) {
-    name
-    avatarUrl
-    bio
-    location
-    repositories(first: 100) {
-      totalCount
-      nodes {
-        name
-        stargazerCount
-      }
-    }
-    # ... and so on
-  }
-}
-```
-
-### What is Apollo Client?
-
-Apollo Client is the glue that connects our React application to the GraphQL API. It handles the entire data lifecycle, from fetching and caching to updating the UI.
-
-> **The Setup:** In `src/apolloClient.ts`, we configure Apollo Client to communicate with the GitHub GraphQL API. It uses an `HttpLink` to send requests and an `InMemoryCache` to automatically cache the results. If you search for the same user again, the data is served instantly from the cache, making the app feel incredibly fast.
-
-> **The Hook:** We created a custom hook, `useUser`, to make data-fetching clean and reusable. The `useQuery` hook from Apollo does all the heavy lifting: fetching data, handling loading/error states, and automatically re-rendering the component.
-
-```tsx
-// src/hooks/useUser.ts
-import { useQuery } from "@apollo/client";
-import { GET_USER } from "@/queries";
-
-export const useUser = (userName: string) => {
-  // `useQuery` fetches data and provides loading/error states
-  const { data, loading, error } = useQuery(GET_USER, {
-    variables: { login: userName },
-  });
-
-  return { data, loading, error };
-};
-```
+### 3. State Management
+*   **Local State**: React `useState` handles form inputs and UI toggles.
+*   **Persistent State**: `localStorage` is used to save and retrieve "Recent Searches".
+*   **Server State**: Apollo Client handles caching server data.
 
 ---
 
 ## 🛠️ Getting Started
 
-To get a local copy up and running, follow these simple steps.
-
 ### Prerequisites
-
-*   **Node.js** (v18 or higher)
-*   **npm** (usually comes with Node.js)
-*   A **GitHub Personal Access Token (Classic)**.
-    *   You can generate one [here](https://github.com/settings/tokens/new).
-    *   You only need to grant it two scopes: **`public_repo`** and **`read:user`**.
+*   **Node.js** (v18+)
+*   **GitHub Personal Access Token** (Classic) with `public_repo` and `read:user` scopes.
 
 ### Installation
 
 1.  **Clone the repo**
     ```sh
-    git clone https://github.com/your-username/search-github-users-graphql-apollo-client.git
+    git clone https://github.com/your-username/gitstats.git
+    cd gitstats
     ```
-2.  **Navigate to the project directory**
-    ```sh
-    cd search-github-users-graphql-apollo-client
-    ```
-3.  **Install NPM packages**
+
+2.  **Install Dependencies**
     ```sh
     npm install
     ```
-4.  **Set up your environment variables**
-    *   Create a `.env.local` file in the root of the project.
-    *   Add your GitHub token to it:
-        ```
-        VITE_GITHUB_TOKEN=YOUR_TOKEN_HERE
-        ```
-5.  **Start the development server**
+
+3.  **Configure Environment**
+    Create a `.env.local` file in the root directory:
+    ```env
+    VITE_GITHUB_TOKEN=your_github_token_here
+    ```
+
+4.  **Run Development Server**
     ```sh
     npm run dev
     ```
-    The application should now be running on `http://localhost:5173` (or a similar port).
+
+---
+
+## 📂 Project Structure
+
+```
+src/
+├── components/
+│   ├── charts/       # Recharts visualizations (Pie, Bar)
+│   ├── form/         # Search input & history logic
+│   ├── repo/         # Repository lists & cards
+│   ├── ui/           # Shadcn UI primitives (Button, Card, etc.)
+│   └── user/         # Profile card & stats container
+├── hooks/            # Custom hooks (useUser)
+├── lib/              # Utilities (cn, formatters)
+├── App.tsx           # Main layout & routing
+├── queries.ts        # GraphQL query definitions
+└── main.tsx          # Entry point & Apollo Provider
+```
 
 ---
 
