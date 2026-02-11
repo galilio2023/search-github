@@ -11,6 +11,24 @@ import { AlertCircle } from "lucide-react";
 type UserProfileProps = {
   userName: string;
 };
+
+type EmptyStateProps = {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  isError?: boolean;
+};
+
+const EmptyState = ({ icon, title, description, isError = false }: EmptyStateProps) => (
+  <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+    <div className={`p-4 rounded-full ${isError ? "bg-destructive/10 text-destructive" : "bg-muted"}`}>
+      {icon}
+    </div>
+    <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+    <p className="text-muted-foreground max-w-md">{description}</p>
+  </div>
+);
+
 const UserProfile = ({ userName }: UserProfileProps) => {
   const { data, loading, error } = useUser(userName);
 
@@ -18,29 +36,22 @@ const UserProfile = ({ userName }: UserProfileProps) => {
   
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-        <div className="p-4 rounded-full bg-destructive/10 text-destructive">
-          <AlertCircle className="w-12 h-12" />
-        </div>
-        <h2 className="text-2xl font-semibold tracking-tight">Something went wrong</h2>
-        <p className="text-muted-foreground max-w-md">
-          {error.message}
-        </p>
-      </div>
+      <EmptyState
+        icon={<AlertCircle className="w-12 h-12" />}
+        title="Something went wrong"
+        description={error.message}
+        isError
+      />
     );
   }
 
   if (!data || !data.user) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-        <div className="p-4 rounded-full bg-muted">
-          <AlertCircle className="w-12 h-12 text-muted-foreground" />
-        </div>
-        <h2 className="text-2xl font-semibold tracking-tight">User Not Found</h2>
-        <p className="text-muted-foreground max-w-md">
-          We couldn't find a GitHub user with the username "{userName}". Please check the spelling and try again.
-        </p>
-      </div>
+      <EmptyState
+        icon={<AlertCircle className="w-12 h-12 text-muted-foreground" />}
+        title="User Not Found"
+        description={`We couldn't find a GitHub user with the username "${userName}". Please check the spelling and try again.`}
+      />
     );
   }
 
@@ -60,9 +71,9 @@ const UserProfile = ({ userName }: UserProfileProps) => {
     following,
   } = data.user;
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Left Column: User Profile */}
-      <div className="lg:col-span-4 xl:col-span-3">
+      <div className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24">
         <UserCard
           avatarUrl={avatarUrl}
           bio={bio}

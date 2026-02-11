@@ -131,3 +131,62 @@ When a user was not found or an API error occurred, the app displayed a plain, u
 **Solution:**
 *   **Action:** Created dedicated UI states.
 *   **Implementation:** Updated `UserProfile.tsx` to return styled components with icons (`AlertCircle`) and helpful messages for both "User Not Found" and "API Error" scenarios.
+
+---
+
+## 11. Layout Corruption from Long Content
+**Issue:**
+Extremely large numbers (e.g., 10,000,000 followers) or long text strings (e.g., long bios or names) were breaking the layout of `StatsCard` and `UserCard`, causing overflow or misalignment.
+
+**AI Prompt:**
+> "the data inside the stats card if the data is bigger the it not fit in the card also the sidebar have this issue... it still corupted try another approch to fix"
+
+**Solution:**
+*   **Action:** Implemented robust truncation and number formatting.
+*   **Implementation:**
+    1.  Created `formatLargeNumber` utility (e.g., converts `2500000` to `2.5M`).
+    2.  Applied CSS `truncate`, `min-w-0`, and `flex-1` to text containers to force ellipsis (`...`) instead of overflow.
+    3.  Added `title` attributes to truncated elements so users can see the full content on hover.
+
+---
+
+## 12. Code Duplication in Error States
+**Issue:**
+The "User Not Found" and "API Error" states in `UserProfile.tsx` had nearly identical JSX code, leading to duplication and harder maintenance.
+
+**AI Prompt:**
+> "The UI for the error state and the 'User Not Found' state are very similar. To improve maintainability... consider creating a reusable EmptyState or Alert component..."
+
+**Solution:**
+*   **Action:** Component Refactoring.
+*   **Implementation:** Created a reusable `EmptyState` component within `UserProfile.tsx` that accepts `icon`, `title`, and `description` props, reducing code duplication.
+
+---
+
+## 13. Truncated Text UX Improvement (Floating Tooltips)
+**Issue:**
+While truncation fixed the layout, it hid information. A simple "expand on hover" approach caused layout shifts (jitter) when the text expanded, pushing other elements around.
+
+**AI Prompt:**
+> "but let describe something when we hover the state change and the three dots gone and the word appear but in some time the leters hit the end of component boundry... we can make it like the z-index float or fixed on the top of the component"
+
+**Solution:**
+*   **Action:** Floating Overlay / Tooltips.
+*   **Implementation:**
+    *   **StatsCard:** Implemented an absolute positioned overlay (`z-50`) that appears on hover, showing the full text *on top* of the card without affecting the layout flow.
+    *   **UserCard:** Added custom tooltip-style popups (`absolute -top-8`) for truncated list items (Location, Company, etc.) to show full details cleanly.
+
+---
+
+## 14. Sidebar Height & Scrolling Behavior
+**Issue:**
+The User Profile sidebar (`UserCard`) was stretching to match the full height of the main content area (default CSS Grid behavior), leaving a lot of empty whitespace at the bottom. Additionally, when scrolling down to view charts, the user info would disappear.
+
+**AI Prompt:**
+> "i ask for the usercard why it have the full hight of the total page or for consistency if any nice approch we can update"
+
+**Solution:**
+*   **Action:** Sticky Sidebar.
+*   **Implementation:**
+    1.  Added `items-start` to the grid container to prevent vertical stretching.
+    2.  Applied `lg:sticky lg:top-24` to the sidebar column. This keeps the profile card fixed in view while the user scrolls through the repository data, improving UX.
