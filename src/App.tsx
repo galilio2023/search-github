@@ -8,7 +8,7 @@ const App = () => {
   return (
     <div className="min-h-screen bg-background font-sans antialiased">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-primary rounded-lg text-primary-foreground">
               <Github className="w-6 h-6" />
@@ -32,7 +32,7 @@ const App = () => {
         </div>
       </header>
       
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <SearchForm userName={userName} setUserName={setUserName} />
         </div>
