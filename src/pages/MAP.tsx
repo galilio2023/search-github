@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileCode, Database, Search, ChefHat, Layout, Brain } from 'lucide-react';
+import { ArrowLeft, FileCode, Database, Search, ChefHat, Layout, Brain, Sparkles, Palette } from 'lucide-react';
 
 const MapPage: React.FC = () => {
     return (
@@ -250,11 +250,67 @@ const MapPage: React.FC = () => {
                     </div>
                 </section>
 
-                {/* Section 6: Quick Fixes */}
+                {/* Section 6: The Visual Magic (3D & Animations) */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <Sparkles className="w-8 h-8" />
+                        <h2>6. The Visual Magic (3D & Animations)</h2>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* 3D Scene Card */}
+                        <div className="rounded-lg border border-border bg-card p-6 space-y-4">
+                            <div className="flex items-center gap-2 text-xl font-bold text-primary">
+                                <Palette className="w-5 h-5" />
+                                <h3>The 3D Background (Scene3D.tsx)</h3>
+                            </div>
+                            <p className="text-muted-foreground">
+                                The floating particles in the background aren't a video—they are <strong>real-time math</strong> running in your graphics card.
+                            </p>
+                            <ul className="space-y-3 text-sm text-muted-foreground">
+                                <li className="flex gap-2">
+                                    <span className="font-mono text-primary bg-muted/30 px-1 rounded">@react-three/fiber</span>
+                                    <span>The bridge that lets us write 3D code like standard React components.</span>
+                                </li>
+                                <li className="flex gap-2">
+                                    <span className="font-mono text-primary bg-muted/30 px-1 rounded">@react-three/drei</span>
+                                    <span>A helper library that gives us pre-made shapes like <code className="text-xs">Points</code> and <code className="text-xs">Float</code>.</span>
+                                </li>
+                                <li className="flex gap-2">
+                                    <span className="font-mono text-primary bg-muted/30 px-1 rounded">GSAP</span>
+                                    <span>The "GreenSock Animation Platform". It handles the smooth color transitions when you change themes.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Implementation Details Card */}
+                        <div className="rounded-lg border border-border bg-card p-6 space-y-4">
+                            <div className="flex items-center gap-2 text-xl font-bold text-primary">
+                                <Brain className="w-5 h-5" />
+                                <h3>How It Works (The Logic)</h3>
+                            </div>
+                            <div className="space-y-4 text-sm text-muted-foreground">
+                                <div>
+                                    <strong className="text-foreground">1. The Particles (Stars):</strong>
+                                    <p>We create 2,000 points. Instead of placing them randomly, we use <strong>Spherical Coordinates</strong> (radius, theta, phi) to arrange them in a globe shape around the user.</p>
+                                </div>
+                                <div>
+                                    <strong className="text-foreground">2. The Movement:</strong>
+                                    <p>We use the <code className="font-mono text-xs">useFrame</code> loop (runs 60 times per second). Every frame, we rotate the entire globe slightly to create the "drifting" effect.</p>
+                                </div>
+                                <div>
+                                    <strong className="text-foreground">3. The Parallax:</strong>
+                                    <p>We track your mouse and scroll position. When you scroll down, we move the camera up. This creates a feeling of depth.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Section 7: Quick Fixes */}
                 <section className="space-y-6">
                     <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
                         <Brain className="w-8 h-8" />
-                        <h2>🧠 Ibrahim’s "No-Headache" Quick Fixes</h2>
+                        <h2>7. Ibrahim’s "No-Headache" Quick Fixes</h2>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="p-6 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors">
