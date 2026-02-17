@@ -1,12 +1,13 @@
-import {useState, useEffect, useRef} from "react";
+import  {useState, useEffect, useRef, Suspense, lazy} from "react";
 import {Link, Navigate, Route, Routes, useNavigate} from "react-router-dom";
 import SearchForm from "./components/form/SearchForm";
-import UserProfile from "./components/user/UserProfile";
-import MapPage from "./pages/MAP.tsx";
-import Scene3D from "./components/Scene3D";
-import {GithubIcon, Map as MapIcon, Sparkles, Layout, LayoutGrid} from "lucide-react";
+import {GithubIcon, Map as MapIcon, Sparkles, Layout, LayoutGrid, X} from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const UserProfile = lazy(() => import("./components/user/UserProfile"));
+const MapPage = lazy(() => import("./pages/MAP.tsx"));
+const Scene3D = lazy(() => import("./components/Scene3D"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,6 +35,10 @@ const App = () => {
         }
     };
 
+    const handleClear = () => {
+        setUserName("");
+    };
+
     useEffect(() => {
         const tl = gsap.timeline();
         tl.fromTo(headerRef.current, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out" });
@@ -59,11 +64,13 @@ const App = () => {
 
     return (
         <div className="min-h-screen bg-transparent font-sans antialiased dark">
-            <Scene3D 
-                accentColor={accentColor} 
-                density={sceneStats.density} 
-                speed={sceneStats.speed} 
-            />
+            <Suspense fallback={<div>Loading 3D Scene...</div>}>
+                <Scene3D 
+                    accentColor={accentColor} 
+                    density={sceneStats.density} 
+                    speed={sceneStats.speed} 
+                />
+            </Suspense>
 
             <header 
                 ref={headerRef}
@@ -119,51 +126,60 @@ const App = () => {
                 ref={mainRef}
                 className="mx-auto max-w-7xl px-6 py-16"
             >
-                <Routes>
-                    <Route path="/" element={
-                        <div className="space-y-20">
-                            <div className="flex flex-col items-center lg:items-start space-y-8">
-                                <div className="space-y-4 text-center lg:text-left">
-                                    <div 
-                                      className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[9px] font-black tracking-widest uppercase transition-all duration-500"
-                                      style={{ backgroundColor: `${accentColor}10`, borderColor: `${accentColor}20`, color: accentColor }}
-                                    >
-                                        <Sparkles className="w-3 h-3" /> System Online
+                <Suspense fallback={<div>Loading...</div>}>
+                    <Routes>
+                        <Route path="/" element={
+                            <div className="space-y-20">
+                                <div className="flex flex-col items-center lg:items-start space-y-8">
+                                    <div className="space-y-4 text-center lg:text-left">
+                                        <div 
+                                          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[9px] font-black tracking-widest uppercase transition-all duration-500"
+                                          style={{ backgroundColor: `${accentColor}10`, borderColor: `${accentColor}20`, color: accentColor }}
+                                        >
+                                            <Sparkles className="w-3 h-3" /> System Online
+                                        </div>
+                                        <h2 className="text-5xl font-black tracking-tighter sm:text-6xl lg:text-8xl leading-[0.9] text-balance">
+                                            Explore the <br />
+                                            <span className="text-plasma">Digital Void.</span>
+                                        </h2>
                                     </div>
-                                    <h2 className="text-5xl font-black tracking-tighter sm:text-6xl lg:text-8xl leading-[0.9] text-balance">
-                                        Explore the <br />
-                                        <span className="text-plasma">Digital Void.</span>
-                                    </h2>
+                                    <div className="flex items-center gap-4">
+                                        <SearchForm userName={userName} setUserName={setUserName} />
+                                        {userName && (
+                                            <button onClick={handleClear} className="p-3 bg-destructive/20 text-destructive rounded-lg hover:bg-destructive/30 transition-colors">
+                                                <X className="w-5 h-5" />
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
-                                <SearchForm userName={userName} setUserName={setUserName} />
+                                
+                                {userName ? (
+                                    <div className="pt-8">
+                                        <UserProfile 
+                                            userName={userName} 
+                                            setAccentColor={setAccentColor} 
+                                            setSceneStats={setSceneStats}
+                                            layoutMode={layoutMode}
+                                            setLayoutMode={setLayoutMode}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center py-40 text-center space-y-8 neo-glass rounded-[3rem] border-dashed border-2 border-white/10">
+                                        <div className="p-8 rounded-[2.5rem] bg-secondary/50 border border-white/5 shadow-2xl">
+                                            <GithubIcon className="w-20 h-20 text-muted-foreground/30" />
+                                        </div>
+                                        <div className="space-y-3">
+                                            <h3 className="text-3xl font-black tracking-tight text-white">Awaiting Input...</h3>
+                                            <p className="text-muted-foreground font-medium">Enter a GitHub username to initialize the scan.</p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
-                            
-                            {userName ? (
-                                <div className="pt-8">
-                                    <UserProfile 
-                                        userName={userName} 
-                                        setAccentColor={setAccentColor} 
-                                        setSceneStats={setSceneStats}
-                                        layoutMode={layoutMode}
-                                        setLayoutMode={setLayoutMode}
-                                    />
-                                </div>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center py-40 text-center space-y-8 neo-glass rounded-[3rem] border-dashed border-2 border-white/10">
-                                    <div className="p-8 rounded-[2.5rem] bg-secondary/50 border border-white/5 shadow-2xl">
-                                        <GithubIcon className="w-20 h-20 text-muted-foreground/30" />
-                                    </div>
-                                    <div className="space-y-3">
-                                        <h3 className="text-3xl font-black tracking-tight text-white">Awaiting Input...</h3>
-                                        <p className="text-muted-foreground font-medium">Enter a GitHub username to initialize the scan.</p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    } />
+                        } />
 
-                    <Route path="/map" element={isUnlocked ? <MapPage /> : <Navigate to="/" replace />} />
-                </Routes>
+                        <Route path="/map" element={isUnlocked ? <MapPage /> : <Navigate to="/" replace />} />
+                    </Routes>
+                </Suspense>
             </main>
             
             <footer className="py-20 border-t border-white/5 mt-32 bg-card/20">

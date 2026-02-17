@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Search, X, Command, Zap, Loader2 } from "lucide-react";
+import { Search, X, Command, Zap, Loader2, Trash2 } from "lucide-react";
 
 import { type FormEvent } from "react";
 import { useState, useEffect, useRef } from "react";
@@ -65,6 +65,11 @@ const SearchForm = ({ userName, setUserName }: SearchFormProps) => {
     localStorage.setItem("github_recent_searches", JSON.stringify(updated));
   };
 
+  const handleClearHistory = () => {
+    setRecentSearches([]);
+    localStorage.removeItem("github_recent_searches");
+  };
+
   return (
     <div className="w-full max-w-2xl space-y-6">
       <form
@@ -124,6 +129,12 @@ const SearchForm = ({ userName, setUserName }: SearchFormProps) => {
               {search}
             </button>
           ))}
+          <button
+            onClick={handleClearHistory}
+            className="p-2 rounded-lg bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
         </div>
       )}
     </div>

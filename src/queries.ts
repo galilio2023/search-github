@@ -1,11 +1,13 @@
 import { gql } from "@apollo/client";
 
 export const GET_USER = gql`
-  query ($login: String!) {
+  query GetUser($login: String!) {
     user: repositoryOwner(login: $login) {
+      __typename
       ... on User {
-        name
+        id
         login
+        name
         avatarUrl
         bio
         url
@@ -13,9 +15,13 @@ export const GET_USER = gql`
         company
         twitterUsername
         websiteUrl
-        repositories(first: 100, orderBy: {field: STARGAZERS, direction: DESC}) {
+        repositories(
+          first: 100
+          orderBy: { field: STARGAZERS, direction: DESC }
+        ) {
           totalCount
           nodes {
+            id
             name
             description
             stargazerCount
@@ -23,10 +29,10 @@ export const GET_USER = gql`
             url
             languages(first: 5) {
               edges {
+                size
                 node {
                   name
                 }
-                size
               }
             }
           }
@@ -42,18 +48,21 @@ export const GET_USER = gql`
         }
       }
       ... on Organization {
-        name
+        id
         login
+        name
         avatarUrl
-        bio: description
+        description
         url
         location
-        company: name
-        twitterUsername
         websiteUrl
-        repositories(first: 100, orderBy: {field: STARGAZERS, direction: DESC}) {
+        repositories(
+          first: 100
+          orderBy: { field: STARGAZERS, direction: DESC }
+        ) {
           totalCount
           nodes {
+            id
             name
             description
             stargazerCount
@@ -61,10 +70,10 @@ export const GET_USER = gql`
             url
             languages(first: 5) {
               edges {
+                size
                 node {
                   name
                 }
-                size
               }
             }
           }

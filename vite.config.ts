@@ -3,22 +3,38 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          recharts: ['recharts'],
-          apollo: ['@apollo/client', 'graphql'],
-          ui: ['@radix-ui/react-slot', '@radix-ui/react-toast', '@radix-ui/react-label', '@radix-ui/react-scroll-area', 'lucide-react', 'class-variance-authority', 'clsx', 'tailwind-merge'],
+    plugins: [react()],
+    resolve: {
+        alias: {
+            '@': path.resolve(__dirname, './src'),
         },
-      },
     },
-  },
+    build: {
+        // Setting limit to 800kb as a reasonable threshold for Three.js projects
+        chunkSizeWarningLimit: 800,
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    // Move all node_modules into a vendor chunk,
+                    // but split the heavy hitters specifically
+                    if (id.includes('node_modules')) {
+                        if (id.includes('three')) {
+                            return 'three-vendor';
+                        }
+                        if (id.includes('@apollo')) {
+                            return 'apollo-vendor';
+                        }
+                        if (id.includes('recharts')) {
+                            return 'recharts-vendor';
+                        }
+                        if (id.includes('gsap')) {
+                            return 'animation-vendor';
+                        }
+                        // Fallback for other small dependencies
+                        return 'vendor';
+                    }
+                },
+            },
+        },
+    },
 });
