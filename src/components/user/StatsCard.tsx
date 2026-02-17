@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Card } from "../ui/card";
 import { formatLargeNumber } from "@/utils";
+import gsap from "gsap";
 
 type StatsCardProps = {
   title: string;
@@ -8,27 +10,62 @@ type StatsCardProps = {
 };
 
 const StatsCard = ({ count, title, icon }: StatsCardProps) => {
-  return (
-    <Card className="bg-card hover:shadow-md transition-shadow duration-300 overflow-visible group relative z-0 hover:z-10">
-      <div className="flex flex-row items-center p-6 gap-4">
-        <div className="p-3 rounded-full bg-primary/10 text-primary shrink-0">
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1 relative">
-          {/* Placeholder: Maintains layout, fades out on hover */}
-          <div className="group-hover:opacity-0 transition-opacity duration-200">
-            <p className="text-sm font-medium text-muted-foreground truncate">{title}</p>
-            <h3 className="text-2xl font-bold truncate">{formatLargeNumber(count)}</h3>
-          </div>
+  const cardRef = useRef<HTMLDivElement>(null);
 
-          {/* Floating Overlay: Appears on hover, floats on top */}
-          <div className="absolute top-0 left-0 hidden group-hover:flex flex-col z-50 bg-card border rounded-md shadow-xl p-2 -m-2 w-max max-w-[250px]">
-            <p className="text-sm font-medium text-muted-foreground break-words">{title}</p>
-            <h3 className="text-2xl font-bold break-words">{formatLargeNumber(count)}</h3>
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const { left, top, width, height } = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - left) / width - 0.5;
+    const y = (e.clientY - top) / height - 0.5;
+
+    gsap.to(cardRef.current, {
+      rotateY: x * 15,
+      rotateX: -y * 15,
+      scale: 1.02,
+      duration: 0.4,
+      ease: "power2.out"
+    });
+  };
+
+  const handleMouseLeave = () => {
+    gsap.to(cardRef.current, {
+      rotateY: 0,
+      rotateX: 0,
+      scale: 1,
+      duration: 0.6,
+      ease: "elastic.out(1, 0.3)"
+    });
+  };
+
+  return (
+    <div 
+      className="perspective-1000"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      <Card 
+        ref={cardRef}
+        className="neo-glass border-white/5 rounded-[2rem] overflow-hidden group transition-all duration-500"
+      >
+        <div className="flex flex-row items-center p-6 gap-5">
+          <div className="relative shrink-0">
+            <div className="absolute inset-0 bg-primary/10 blur-lg rounded-full group-hover:bg-primary/30 transition-colors" />
+            <div className="relative p-4 rounded-xl bg-secondary/50 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500 border border-white/5">
+              {icon}
+            </div>
+          </div>
+          <div className="flex flex-col min-w-0">
+            <p className="text-[9px] font-black tracking-[0.2em] uppercase text-muted-foreground/50 group-hover:text-accent transition-colors truncate">
+              {title}
+            </p>
+            <h3 className="text-3xl font-black tracking-tighter text-plasma truncate">
+              {formatLargeNumber(count)}
+            </h3>
           </div>
         </div>
-      </div>
-    </Card>
+        <div className="absolute bottom-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-primary to-transparent opacity-10 group-hover:opacity-100 transition-opacity" />
+      </Card>
+    </div>
   );
 };
 

@@ -1,64 +1,88 @@
+import { useRef, useEffect } from "react";
 import { Repository } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Star, GitFork } from "lucide-react";
+import { Star, GitFork, ExternalLink } from "lucide-react";
+import gsap from "gsap";
 
 type RepoListProps = {
   repositories: Repository[];
 };
 
 const RepoList = ({ repositories }: RepoListProps) => {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (listRef.current) {
+      const items = listRef.current.querySelectorAll('.repo-item');
+      gsap.fromTo(items, 
+        { 
+          opacity: 0, 
+          x: -20,
+          filter: "blur(10px)"
+        }, 
+        { 
+          opacity: 1, 
+          x: 0,
+          filter: "blur(0px)",
+          duration: 0.6, 
+          stagger: 0.05, 
+          ease: "power2.out" 
+        }
+      );
+    }
+  }, [repositories]);
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold tracking-tight">Latest Repositories</h2>
-        <Badge variant="secondary">{repositories.length} Total</Badge>
-      </div>
-      
-      <ScrollArea className="h-[400px] rounded-md border p-4">
-        <div className="space-y-4">
-          {repositories.map((repo) => (
-            <div
-              key={repo.name}
-              className="flex flex-col space-y-2 p-4 rounded-lg border bg-card text-card-foreground shadow-sm hover:shadow-md transition-all"
-            >
-              <div className="flex items-center justify-between">
+    <ScrollArea className="h-[500px] px-6">
+      <div ref={listRef} className="space-y-4 py-4">
+        {repositories.map((repo) => (
+          <div
+            key={repo.name}
+            className="repo-item group relative flex flex-col space-y-3 p-6 rounded-2xl bg-secondary/20 border border-white/5 hover:bg-secondary/40 hover:border-primary/20 transition-all duration-300"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
                 <a 
                   href={repo.url} 
                   target="_blank" 
                   rel="noreferrer"
-                  className="font-semibold hover:underline text-primary text-lg"
+                  className="flex items-center gap-2 text-lg font-black tracking-tight text-foreground hover:text-primary transition-colors"
                 >
                   {repo.name}
+                  <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4" />
-                    <span>{repo.stargazerCount}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <GitFork className="w-4 h-4" />
-                    <span>{repo.forkCount}</span>
-                  </div>
+                <p className="text-sm text-muted-foreground font-medium line-clamp-2 leading-relaxed">
+                  {repo.description || "No description provided for this repository."}
+                </p>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/50 border border-white/5 text-[10px] font-black text-primary">
+                  <Star className="w-3 h-3 fill-primary" />
+                  {repo.stargazerCount}
+                </div>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/50 border border-white/5 text-[10px] font-black text-muted-foreground">
+                  <GitFork className="w-3 h-3" />
+                  {repo.forkCount}
                 </div>
               </div>
-              
-              <p className="text-sm text-muted-foreground line-clamp-2">
-                {repo.description || "No description available"}
-              </p>
-              
-              <div className="flex gap-2 pt-2">
-                {repo.languages.edges.map((lang) => (
-                  <Badge key={lang.node.name} variant="outline" className="text-xs">
-                    {lang.node.name}
-                  </Badge>
-                ))}
-              </div>
             </div>
-          ))}
-        </div>
-      </ScrollArea>
-    </div>
+            
+            <div className="flex flex-wrap gap-2 pt-2">
+              {repo.languages.edges.map((lang) => (
+                <span 
+                  key={lang.node.name} 
+                  className="px-2 py-0.5 rounded-md bg-primary/5 text-[10px] font-bold tracking-wider uppercase text-primary/70 border border-primary/10"
+                >
+                  {lang.node.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </ScrollArea>
   );
 };
 
