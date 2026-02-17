@@ -1,18 +1,24 @@
-import {useState} from "react";
-import {Link, Navigate, Route, Routes, useNavigate} from "react-router-dom"; // 1.
-                                                                             // Added
-                                                                             // the
-                                                                             // Navigation
-                                                                             // tools
+import {useState, useEffect, useRef} from "react";
+import {Link, Navigate, Route, Routes, useNavigate} from "react-router-dom";
 import SearchForm from "./components/form/SearchForm";
 import UserProfile from "./components/user/UserProfile";
 import MapPage from "./pages/MAP.tsx";
-import {GithubIcon, Map as MapIcon} from "lucide-react";
+import Scene3D from "./components/Scene3D";
+import {GithubIcon, Map as MapIcon, Sparkles, Layout, LayoutGrid} from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const App = () => {
     const [userName, setUserName] = useState("quincylarson");
+    const [accentColor, setAccentColor] = useState("#a855f7");
+    const [sceneStats, setSceneStats] = useState({ density: 2000, speed: 1 });
+    const [layoutMode, setLayoutMode] = useState<"classic" | "immersive">("classic");
     const navigate = useNavigate();
     const [isUnlocked, setIsUnlocked] = useState(localStorage.getItem("tablawy_secret") === "unlocked");
+    const headerRef = useRef(null);
+    const mainRef = useRef(null);
 
     const handleMapAccess = () => {
         if (isUnlocked) {
@@ -28,65 +34,145 @@ const App = () => {
         }
     };
 
-    return (
-        <div className="min-h-screen bg-background font-sans antialiased">
-            <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    useEffect(() => {
+        const tl = gsap.timeline();
+        tl.fromTo(headerRef.current, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out" });
+        
+        tl.fromTo(mainRef.current, 
+            { y: 20, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", clearProps: "all" }, 
+            "-=0.5"
+        );
 
-                    {/* LOGO: Clicking this now resets to Home */}
-                    <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-                        <div className="p-2 bg-primary rounded-lg text-primary-foreground">
-                            <GithubIcon className="w-6 h-6" />
+        ScrollTrigger.create({
+            start: "top top",
+            end: 100,
+            onUpdate: (self) => {
+                gsap.to(headerRef.current, {
+                    height: self.progress > 0.5 ? 64 : 80,
+                    backgroundColor: self.progress > 0.5 ? "rgba(5, 2, 10, 0.8)" : "rgba(5, 2, 10, 0.4)",
+                    duration: 0.3
+                });
+            }
+        });
+    }, []);
+
+    return (
+        <div className="min-h-screen bg-transparent font-sans antialiased dark">
+            <Scene3D 
+                accentColor={accentColor} 
+                density={sceneStats.density} 
+                speed={sceneStats.speed} 
+            />
+
+            <header 
+                ref={headerRef}
+                className="sticky top-0 z-50 w-full border-b border-white/5 backdrop-blur-3xl transition-all duration-300"
+            >
+                <div className="mx-auto max-w-7xl px-6 h-full flex items-center justify-between">
+
+                    <Link to="/" className="group flex items-center gap-4 hover:opacity-90 transition-all duration-500">
+                        <div 
+                          className="relative p-2 rounded-xl text-primary border border-primary/20 group-hover:scale-105 transition-all duration-500"
+                          style={{ backgroundColor: `${accentColor}20`, color: accentColor, borderColor: `${accentColor}40` }}
+                        >
+                            <GithubIcon className="w-5 h-5" />
                         </div>
-                        <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                            GitStats
-                        </h1>
+                        <div className="flex flex-col">
+                            <h1 className="text-lg font-black tracking-tighter text-plasma leading-none">
+                                GITSTATS
+                            </h1>
+                        </div>
                     </Link>
 
-                    <div className="flex items-center gap-4">
-                        {/* 2. NAVIGATION LINKS: Official Router Links */}
+                    <div className="flex items-center gap-6">
+                        <div className="hidden md:flex items-center bg-secondary/30 p-1 rounded-xl border border-white/5">
+                            <button 
+                                onClick={() => setLayoutMode("classic")}
+                                className={`p-1.5 rounded-lg transition-all ${layoutMode === "classic" ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-white"}`}
+                            >
+                                <Layout className="w-3.5 h-3.5" />
+                            </button>
+                            <button 
+                                onClick={() => setLayoutMode("immersive")}
+                                className={`p-1.5 rounded-lg transition-all ${layoutMode === "immersive" ? "bg-primary text-primary-foreground shadow-lg" : "text-muted-foreground hover:text-white"}`}
+                            >
+                                <LayoutGrid className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+
                         <button
                             onClick={handleMapAccess}
-                            className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors bg-secondary/50 px-3 py-1.5 rounded-full border border-border"
+                            className="hidden sm:flex items-center gap-2 text-[8px] font-black tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-all bg-secondary/50 hover:bg-secondary/80 px-4 py-2 rounded-lg border border-white/5"
                         >
-                            <MapIcon className="w-4 h-4" /> View Blueprint
+                            <MapIcon className="w-3 h-3" /> Blueprint
                         </button>
 
-                        <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                        <Link to="/" className="text-[8px] font-black tracking-[0.2em] uppercase text-muted-foreground hover:text-primary transition-colors">
                             App
                         </Link>
                     </div>
                 </div>
             </header>
 
-            <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8">
-                {/* 3. THE ADDRESS MAP: Defines which component shows at which URL */}
+            <main 
+                ref={mainRef}
+                className="mx-auto max-w-7xl px-6 py-16"
+            >
                 <Routes>
-
-                    {/* THE HOME ROOM: Shows the Search & Results */}
                     <Route path="/" element={
-                        <>
-                            <div className="mb-8">
+                        <div className="space-y-20">
+                            <div className="flex flex-col items-center lg:items-start space-y-8">
+                                <div className="space-y-4 text-center lg:text-left">
+                                    <div 
+                                      className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[9px] font-black tracking-widest uppercase transition-all duration-500"
+                                      style={{ backgroundColor: `${accentColor}10`, borderColor: `${accentColor}20`, color: accentColor }}
+                                    >
+                                        <Sparkles className="w-3 h-3" /> System Online
+                                    </div>
+                                    <h2 className="text-5xl font-black tracking-tighter sm:text-6xl lg:text-8xl leading-[0.9] text-balance">
+                                        Explore the <br />
+                                        <span className="text-plasma">Digital Void.</span>
+                                    </h2>
+                                </div>
                                 <SearchForm userName={userName} setUserName={setUserName} />
                             </div>
+                            
                             {userName ? (
-                                <UserProfile userName={userName} />
+                                <div className="pt-8">
+                                    <UserProfile 
+                                        userName={userName} 
+                                        setAccentColor={setAccentColor} 
+                                        setSceneStats={setSceneStats}
+                                        layoutMode={layoutMode}
+                                        setLayoutMode={setLayoutMode}
+                                    />
+                                </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-                                    <div className="p-4 rounded-full bg-muted">
-                                        <GithubIcon className="w-12 h-12 text-muted-foreground" />
+                                <div className="flex flex-col items-center justify-center py-40 text-center space-y-8 neo-glass rounded-[3rem] border-dashed border-2 border-white/10">
+                                    <div className="p-8 rounded-[2.5rem] bg-secondary/50 border border-white/5 shadow-2xl">
+                                        <GithubIcon className="w-20 h-20 text-muted-foreground/30" />
                                     </div>
-                                    <h2 className="text-2xl font-semibold tracking-tight">Search for a GitHub User</h2>
+                                    <div className="space-y-3">
+                                        <h3 className="text-3xl font-black tracking-tight text-white">Awaiting Input...</h3>
+                                        <p className="text-muted-foreground font-medium">Enter a GitHub username to initialize the scan.</p>
+                                    </div>
                                 </div>
                             )}
-                        </>
+                        </div>
                     } />
 
-                    {/* THE BLUEPRINT ROOM: Shows your logic map */}
                     <Route path="/map" element={isUnlocked ? <MapPage /> : <Navigate to="/" replace />} />
-
                 </Routes>
             </main>
+            
+            <footer className="py-20 border-t border-white/5 mt-32 bg-card/20">
+                <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+                    <p className="text-[9px] font-black text-muted-foreground/40 tracking-[0.4em] uppercase">
+                        GITSTATS // INTELLIGENCE CORE &copy; 2024
+                    </p>
+                </div>
+            </footer>
         </div>
     );
 };
