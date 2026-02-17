@@ -1,6 +1,5 @@
 import { useRef, useEffect } from "react";
 import { Repository } from "@/types";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Star, GitFork, ExternalLink } from "lucide-react";
 import gsap from "gsap";

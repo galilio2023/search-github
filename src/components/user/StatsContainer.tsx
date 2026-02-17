@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import StatsCard from "./StatsCard";
-import { BookOpen, Users, Star, Zap, GitFork, Award } from "lucide-react";
+import { Users, Star, Zap, GitFork, Award } from "lucide-react";
 import gsap from "gsap";
 
 type StatsContainerProps = {
@@ -14,8 +14,6 @@ type StatsContainerProps = {
 const StatsContainer = ({
   totalRepos,
   followers,
-  following,
-  gists,
   repositories = [],
 }: StatsContainerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);

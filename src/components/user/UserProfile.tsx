@@ -59,13 +59,13 @@ const UserProfile = ({ userName, setAccentColor, setSceneStats, layoutMode = "cl
 
       let p = "Standard Developer";
       if (totalStars > 1000) p = "Open Source Titan";
-      else if (data.user.followers?.totalCount > 500) p = "Community Leader";
+      else if ((data.user as any).followers?.totalCount > 500) p = "Community Leader";
       else if (totalRepos > 50) p = "Prolific Creator";
-      else if (data.user.__typename === "Organization") p = "Corporate Entity";
+      else if ((data.user as any).__typename === "Organization") p = "Corporate Entity";
       setPersona(p);
 
       if (setLayoutMode) {
-        if (data.user.__typename === "Organization" || totalRepos > 40) {
+        if ((data.user as any).__typename === "Organization" || totalRepos > 40) {
           setLayoutMode("immersive");
         } else {
           setLayoutMode("classic");

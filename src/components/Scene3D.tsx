@@ -45,16 +45,12 @@ function Particles({ color = "#a855f7", density = 2000, speed = 1 }: { color?: s
   useFrame((state) => {
     const t = state.clock.getElapsedTime() * (0.05 * speed);
     
-    // Base rotation
     ref.current.rotation.y = t;
     
-    // Parallax: Particles move slightly with scroll
     const targetY = -scrollY.current * 0.005;
     ref.current.position.y = THREE.MathUtils.lerp(ref.current.position.y, targetY, 0.05);
     
-    // Mouse follow
     const mouseX = state.mouse.x * 0.2;
-    const mouseY = state.mouse.y * 0.2;
     ref.current.position.x = THREE.MathUtils.lerp(ref.current.position.x, mouseX, 0.1);
   });
 

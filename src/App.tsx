@@ -4,7 +4,7 @@ import SearchForm from "./components/form/SearchForm";
 import UserProfile from "./components/user/UserProfile";
 import MapPage from "./pages/MAP.tsx";
 import Scene3D from "./components/Scene3D";
-import {GithubIcon, Map as MapIcon, Sparkles, Zap, Layout, LayoutGrid} from "lucide-react";
+import {GithubIcon, Map as MapIcon, Sparkles, Layout, LayoutGrid} from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -38,7 +38,6 @@ const App = () => {
         const tl = gsap.timeline();
         tl.fromTo(headerRef.current, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out" });
         
-        // clearProps: "all" ensures NO leftover styles (transforms/filters) break sticky
         tl.fromTo(mainRef.current, 
             { y: 20, opacity: 0 }, 
             { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", clearProps: "all" }, 
