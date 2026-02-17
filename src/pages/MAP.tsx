@@ -1,203 +1,285 @@
-import React, { useEffect, useRef } from 'react';
-import { Box, Activity, Globe } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, FileCode, Database, Search, ChefHat, Layout, Brain } from 'lucide-react';
 
 const MapPage: React.FC = () => {
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const ctx = gsap.context(() => {
-            // 1. Reveal Animations for Sections
-            const sections = gsap.utils.toArray('.map-section') as HTMLElement[];
-            sections.forEach((section) => {
-                gsap.fromTo(section,
-                    { opacity: 0, y: 100, rotateX: -10, scale: 0.95 },
-                    {
-                        opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 1.2, ease: "expo.out",
-                        scrollTrigger: {
-                            trigger: section,
-                            start: "top 85%",
-                            toggleActions: "play none none reverse"
-                        }
-                    }
-                );
-            });
-
-            // 2. Staggered Row Reveal
-            const rows = gsap.utils.toArray('tbody tr') as HTMLElement[];
-            rows.forEach((row) => {
-                gsap.fromTo(row,
-                    { opacity: 0, x: -20 },
-                    {
-                        opacity: 1, x: 0, duration: 0.8, ease: "power2.out",
-                        scrollTrigger: {
-                            trigger: row,
-                            start: "top 95%",
-                            toggleActions: "play none none reverse"
-                        }
-                    }
-                );
-            });
-
-            // 3. Magnetic Card Effect Logic
-            const cards = gsap.utils.toArray('.step-card') as HTMLElement[];
-            cards.forEach(card => {
-                card.addEventListener('mousemove', (e: MouseEvent) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left - rect.width / 2;
-                    const y = e.clientY - rect.top - rect.height / 2;
-
-                    gsap.to(card, {
-                        x: x * 0.15,
-                        y: y * 0.15,
-                        rotateY: x * 0.05,
-                        rotateX: -y * 0.05,
-                        duration: 0.6,
-                        ease: "power2.out"
-                    });
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    gsap.to(card, { x: 0, y: 0, rotateX: 0, rotateY: 0, duration: 0.6, ease: "elastic.out(1, 0.3)" });
-                });
-            });
-
-        }, containerRef);
-
-        // Ensure triggers align after layout
-        const timer = setTimeout(() => ScrollTrigger.refresh(), 500);
-
-        return () => {
-            clearTimeout(timer);
-            ctx.revert();
-        };
-    }, []);
-
     return (
-        <div ref={containerRef} className="p-4 md:p-8 min-h-screen bg-[#010204] text-[#f8fafc] font-['Plus_Jakarta_Sans',_sans-serif] perspective-2000 overflow-x-hidden">
-            <style dangerouslySetInnerHTML={{ __html: `
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        <div className="min-h-screen bg-background text-foreground font-sans p-6 md:p-12">
+            <div className="max-w-5xl mx-auto space-y-12">
                 
-                .main-container { max-width: 1400px; margin: 0 auto; width: 95%; }
-                
-                .glass, .step-card { 
-                    background: rgba(255, 255, 255, 0.02); 
-                    backdrop-filter: blur(40px); 
-                    border: 1px solid rgba(255, 255, 255, 0.08);
-                    position: relative;
-                }
+                {/* Header */}
+                <header className="space-y-6 border-b border-border pb-8">
+                    <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-4">
+                        <ArrowLeft className="w-4 h-4" /> Back to App
+                    </Link>
+                    <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+                        🗺️ The GitStats Master Map
+                    </h1>
+                    <p className="text-xl text-muted-foreground">
+                        Code + Logic + Human: A Full-Project Blueprint for Ibrahim ElTablawy
+                    </p>
+                </header>
 
-                .map-section { will-change: transform, opacity; }
-
-                .glass::after {
-                    content: '';
-                    position: absolute;
-                    top: 0; left: -150%;
-                    width: 100%; height: 100%;
-                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
-                    transition: left 1.5s;
-                }
-                .glass:hover::after { left: 150%; }
-
-                .code-glow { text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); color: #38bdf8; font-weight: 700; }
-                
-                th { font-size: 0.7rem !important; color: #64748b; padding: 1.25rem 1.5rem !important; text-transform: uppercase; letter-spacing: 0.25em; border-bottom: 1px solid rgba(255,255,255,0.05); }
-                td { font-size: 0.85rem !important; padding: 1.5rem 1.5rem !important; line-height: 1.7; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,0.02); }
-                
-                .section-tag { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 900; color: white; letter-spacing: -0.05em; }
-                
-                .step-card { 
-                    border-radius: 2rem; 
-                    padding: 2.5rem; 
-                    transition: border-color 0.3s;
-                    cursor: crosshair;
-                }
-                .step-card:hover { border-color: rgba(56, 189, 248, 0.3); }
-            `}} />
-
-            {/* HEADER */}
-            <header className="main-container text-center mb-40 pt-24">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-black tracking-[0.3em] text-sky-400 uppercase mb-8">
-                    <Globe className="w-3 h-3 animate-spin-slow" /> Technical Specification v2.0
-                </div>
-                <h1 className="text-6xl md:text-9xl font-black mb-8 bg-gradient-to-b from-white to-slate-600 bg-clip-text text-transparent tracking-tighter leading-[0.85]">
-                    ENGINEERING <br /> THE VOID
-                </h1>
-                <p className="text-sky-400 text-xs md:text-sm font-bold tracking-[0.8em] uppercase opacity-60">Architecture & Kinetic Physics</p>
-            </header>
-
-            <main className="main-container space-y-48 pb-60">
-
-                {/* 1. THE VOLUMETRIC ENGINE */}
-                <section className="map-section space-y-12">
-                    <div className="flex flex-col gap-4">
-                        <h2 className="section-tag flex items-center gap-6 m-0">
-                            <Box className="w-8 h-8 md:w-12 md:h-12 text-sky-500" />
-                            1. Volumetric Engine
-                        </h2>
-                        <p className="text-slate-400 text-lg max-w-2xl leading-relaxed">
-                            Transitioning from a flat 2D document to a 3D coordinate system using WebGL and vertex math.
-                        </p>
+                {/* Section 1: The Skeleton */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <FileCode className="w-8 h-8" />
+                        <h2>1. The Skeleton (Project Setup & Config)</h2>
                     </div>
-                    <div className="overflow-x-auto rounded-[2rem] glass border border-white/10">
-                        <table className="w-full text-left border-collapse min-w-[900px]">
-                            <thead className="bg-white/5">
-                            <tr>
-                                <th>Module</th>
-                                <th>Implementation Detail</th>
-                                <th>Engineering Logic</th>
-                                <th>Effect</th>
-                            </tr>
+                    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-muted/50 text-muted-foreground">
+                                <tr>
+                                    <th className="p-4 font-medium">File</th>
+                                    <th className="p-4 font-medium">The Code Snippet</th>
+                                    <th className="p-4 font-medium">Human Translation (The "Why")</th>
+                                    <th className="p-4 font-medium">The Logic Tree Connection</th>
+                                </tr>
                             </thead>
-                            <tbody>
-                            <tr>
-                                <td className="font-black text-white uppercase tracking-tighter italic">Scene3D Core</td>
-                                <td className="font-mono code-glow">{"<Canvas fov={75} />"}</td>
-                                <td className="text-slate-300">Initialized a global WebGL context with a 75° Field of View to create peripheral depth warping.</td>
-                                <td className="text-slate-400 italic">Infinite space simulation.</td>
-                            </tr>
-                            <tr>
-                                <td className="font-black text-white uppercase tracking-tighter italic">Particle Physics</td>
-                                <td className="font-mono code-glow">{"Math.pow(r, 1/3)"}</td>
-                                <td className="text-slate-300">Spherical distribution utilizing cubic root scaling to ensure high density at the viewport center.</td>
-                                <td className="text-slate-400 italic">Volumetric nebula effect.</td>
-                            </tr>
+                            <tbody className="divide-y divide-border">
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">package.json</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">"dependencies": &#123; ... &#125;</td>
+                                    <td className="p-4">The <strong>Shopping List</strong>. These are the tools we bought to build the house.</td>
+                                    <td className="p-4"><strong>The Foundation:</strong> Without these, the project has no "brain" (Apollo) or "eyes" (Recharts).</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">vite.config.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">alias: &#123; '@': './src' &#125;</td>
+                                    <td className="p-4">The <strong>GPS Shortcut</strong>. We told the computer "@ means the src folder."</td>
+                                    <td className="p-4"><strong>The Map:</strong> It makes imports cleaner so we don't get lost in <code className="text-xs">../../</code> folders.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">tsconfig.json</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">"paths": &#123; "@/*": ["src/*"] &#125;</td>
+                                    <td className="p-4">The <strong>Legal Map</strong>. Tells the code-editor: "Don't show a red line for @, it's allowed."</td>
+                                    <td className="p-4"><strong>The Permission:</strong> It keeps the IDE from getting confused about your shortcuts.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">tailwind.config.js</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">colors: &#123; background: 'hsl(...)' &#125;</td>
+                                    <td className="p-4">The <strong>Paint Swatches</strong>. We use CSS variables so the theme can change easily.</td>
+                                    <td className="p-4"><strong>The Style:</strong> This allows the app to support Dark Mode or Light Mode by changing one variable.</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
                 </section>
 
-                {/* THE KINETIC VOID LOG */}
-                <section className="map-section space-y-16">
-                    <h2 className="section-tag flex items-center gap-6">
-                        <Activity className="w-8 h-8 md:w-12 md:h-12 text-sky-500" />
-                        3D Transformation Log
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {[
-                            { id: "01", title: "Volumetric Shift", desc: "Replaced 2D CSS backgrounds with a Three.js Canvas to treat the viewport as a Z-axis coordinate system." },
-                            { id: "02", title: "Kinetic Physics", desc: "Integrated GSAP observers to handle UI weight, creating 'physical' impact when data is fetched." },
-                            { id: "03", title: "Intelligence Layer", desc: "Implemented heuristic classifiers for GitHub data to map raw numbers to developer personas." },
-                            { id: "04", title: "Kinetic Void", desc: "Multi-layout morphing that reconfigures the DOM structure based on repo volume via state-driven LERP." }
-                        ].map((step) => (
-                            <div key={step.id} className="step-card group">
-                                <div className="w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center font-black text-sky-400 mb-6 group-hover:bg-sky-500 group-hover:text-black transition-colors">{step.id}</div>
-                                <h4 className="text-xl font-black text-white mb-4 uppercase tracking-tight">{step.title}</h4>
-                                <p className="text-slate-400 leading-relaxed">{step.desc}</p>
-                            </div>
-                        ))}
+                {/* Section 2: The Nervous System */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <Database className="w-8 h-8" />
+                        <h2>2. The Nervous System (Connection & Data)</h2>
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-muted/50 text-muted-foreground">
+                                <tr>
+                                    <th className="p-4 font-medium">File</th>
+                                    <th className="p-4 font-medium">The Code Snippet</th>
+                                    <th className="p-4 font-medium">Human Translation (The "Why")</th>
+                                    <th className="p-4 font-medium">The Logic Tree Connection</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">main.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">&lt;ApolloProvider client=&#123;client&#125;&gt;</td>
+                                    <td className="p-4">The <strong>Power Grid</strong>. We wrap the app so everyone can talk to GitHub.</td>
+                                    <td className="p-4"><strong>The Spark:</strong> This is where the app "wakes up" and connects to the internet.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">apolloClient.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">Authorization: Bearer $&#123;TOKEN&#125;</td>
+                                    <td className="p-4">The <strong>Security Badge</strong>. We show this to GitHub so they know we are authorized.</td>
+                                    <td className="p-4"><strong>The Handshake:</strong> It handles the login so you don't have to think about it in every file.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">queries.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">query ($login: String!) &#123; ... &#125;</td>
+                                    <td className="p-4">The <strong>Order Form</strong>. We tell GitHub exactly what we want, nothing more.</td>
+                                    <td className="p-4"><strong>The Requirement:</strong> We don't waste time getting data we aren't going to show.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">types.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">export type User = &#123; ... &#125;</td>
+                                    <td className="p-4">The <strong>Legal Contract</strong>. We promise TypeScript exactly what a "User" looks like.</td>
+                                    <td className="p-4"><strong>The Safety Net:</strong> This is why you get "Red Lines"—it's the contract saying: "A name is missing!"</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </section>
-            </main>
 
-            <footer className="main-container text-center border-t border-white/5 pt-24 pb-32">
-                <p className="text-slate-600 text-[10px] font-black uppercase tracking-[0.8em]">
-                    System Architecture // Ibrahim ElTablawy // 2026
-                </p>
-            </footer>
+                {/* Section 3: The Search Office */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <Search className="w-8 h-8" />
+                        <h2>3. The Search Office (Input & Logic)</h2>
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-muted/50 text-muted-foreground">
+                                <tr>
+                                    <th className="p-4 font-medium">File</th>
+                                    <th className="p-4 font-medium">The Code Snippet</th>
+                                    <th className="p-4 font-medium">Human Translation (The "Why")</th>
+                                    <th className="p-4 font-medium">The Logic Tree Connection</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">App.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">[userName, setUserName] = useState(...)</td>
+                                    <td className="p-4">The <strong>Main Switch</strong>. This is the one variable the entire app is watching.</td>
+                                    <td className="p-4"><strong>The Heartbeat:</strong> If this string changes, the whole project "breathes" and updates.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">SearchForm.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">(e: FormEvent | string)</td>
+                                    <td className="p-4">"I accept a <strong>Guard</strong> (Event) or a <strong>Resident</strong> (The name string itself)."</td>
+                                    <td className="p-4"><strong>The Two Doors:</strong> Handling data from the Input Box OR the History Buttons.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">SearchForm.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">e.preventDefault()</td>
+                                    <td className="p-4">"Stop! Don't let the browser refresh. I'm handling this in React."</td>
+                                    <td className="p-4"><strong>The Anchor:</strong> It keeps the app from resetting every time you hit Enter.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">SearchForm.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">typeof e === 'string' ? e : text</td>
+                                    <td className="p-4"><strong>The Decision:</strong> "If you clicked a button, use its name. If you typed, use the input."</td>
+                                    <td className="p-4"><strong>The Choice:</strong> Deciding where to grab the "Name" from before fetching.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">SearchForm.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">localStorage.setItem(...)</td>
+                                    <td className="p-4">"Write the name in the <strong>History Book</strong> so it stays there after a refresh."</td>
+                                    <td className="p-4"><strong>The Memory:</strong> Keeping your 5 most recent searches saved in the browser.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                {/* Section 4: The Kitchen */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <ChefHat className="w-8 h-8" />
+                        <h2>4. The Kitchen (Cooking the Raw Data)</h2>
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-muted/50 text-muted-foreground">
+                                <tr>
+                                    <th className="p-4 font-medium">File</th>
+                                    <th className="p-4 font-medium">The Code Snippet</th>
+                                    <th className="p-4 font-medium">Human Translation (The "Why")</th>
+                                    <th className="p-4 font-medium">The Logic Tree Connection</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">useUser.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">useQuery(GET_USER, ...)</td>
+                                    <td className="p-4">The <strong>Watchman</strong>. It sits and waits. When a name is shouted, it fires the request.</td>
+                                    <td className="p-4"><strong>The Fetcher:</strong> It bridges the gap between your UI and the GitHub Database.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">utils.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">languageMap[name] = ... + 1</td>
+                                    <td className="p-4">The <strong>Tally Mark</strong>. Every time we see a language, we add a tick to the score.</td>
+                                    <td className="p-4"><strong>The Cooking:</strong> Turning raw repo text into numbers that a chart can understand.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">utils.ts</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">.sort(...).slice(0, 5)</td>
+                                    <td className="p-4">The <strong>Plating</strong>. We only want the 5 biggest languages on the plate.</td>
+                                    <td className="p-4"><strong>The Focus:</strong> It keeps the charts clean and easy to read for the user.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                {/* Section 5: The Component Display */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <Layout className="w-8 h-8" />
+                        <h2>5. The Component Display (The Gallery)</h2>
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-muted/50 text-muted-foreground">
+                                <tr>
+                                    <th className="p-4 font-medium">File</th>
+                                    <th className="p-4 font-medium">The Code Snippet</th>
+                                    <th className="p-4 font-medium">Human Translation (The "Why")</th>
+                                    <th className="p-4 font-medium">The Logic Tree Connection</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">UserProfile.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">if (loading) return &lt;Loading /&gt;</td>
+                                    <td className="p-4">"The data is still traveling. Show the <strong>Ghost Skeletons</strong> so the user doesn't panic."</td>
+                                    <td className="p-4"><strong>The UX Flow:</strong> Providing feedback so the app feels professional and fast.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">UserCard.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">&lt;Card className="backdrop-blur-sm"&gt;</td>
+                                    <td className="p-4">The <strong>Glass Effect</strong>. We use Tailwind to make the card look modern/transparent.</td>
+                                    <td className="p-4"><strong>The Look:</strong> Turning raw data into a beautiful, readable profile.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">RepoList.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">&lt;ScrollArea className="h-[400px]"&gt;</td>
+                                    <td className="p-4">The <strong>Project Box</strong>. We keep all the repos in a neat, scrollable container.</td>
+                                    <td className="p-4"><strong>The Organization:</strong> Preventing the page from becoming 10 miles long.</td>
+                                </tr>
+                                <tr className="hover:bg-muted/50 transition-colors">
+                                    <td className="p-4 font-mono text-primary">UsedLanguages.tsx</td>
+                                    <td className="p-4 font-mono text-xs bg-muted/30 rounded">&lt;BarChart data=&#123;popularLanguages&#125;&gt;</td>
+                                    <td className="p-4">The <strong>Final Image</strong>. Recharts takes our "Kitchen Tally" and draws the bars.</td>
+                                    <td className="p-4"><strong>The Visual:</strong> Converting numbers into an image that humans understand instantly.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                {/* Section 6: Quick Fixes */}
+                <section className="space-y-6">
+                    <div className="flex items-center gap-3 text-2xl font-semibold text-primary">
+                        <Brain className="w-8 h-8" />
+                        <h2>🧠 Ibrahim’s "No-Headache" Quick Fixes</h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="p-6 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors">
+                            <h3 className="font-bold text-lg mb-2 text-primary">1. The "e" Parameter</h3>
+                            <p className="text-muted-foreground">Remember the <strong>"Two Doors"</strong> analogy. <code className="bg-muted/30 px-1 rounded">e</code> is just a messenger. If the messenger is a string, it <em>is</em> the name. If it's an object, it's just the "Enter" key trigger.</p>
+                        </div>
+                        <div className="p-6 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors">
+                            <h3 className="font-bold text-lg mb-2 text-primary">2. The "Edges/Nodes"</h3>
+                            <p className="text-muted-foreground">Think of this as a <strong>Tree</strong>. GitHub stores data on "Nodes" (leaves). To get there, you follow the "Edges" (branches). In your <code className="bg-muted/30 px-1 rounded">types.ts</code>, you are just mapping out that tree.</p>
+                        </div>
+                        <div className="p-6 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors">
+                            <h3 className="font-bold text-lg mb-2 text-primary">3. The "Red Lines"</h3>
+                            <p className="text-muted-foreground">They are just TypeScript saying: "Ibrahim, you're trying to use a value that might be null. Check it first!" Use <code className="bg-muted/30 px-1 rounded">?.</code> to stay safe.</p>
+                        </div>
+                        <div className="p-6 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors">
+                            <h3 className="font-bold text-lg mb-2 text-primary">4. The Flow</h3>
+                            <p className="text-muted-foreground font-mono text-sm">Change State → Trigger Hook → Call GraphQL → Cook Data → Update Chart.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <footer className="pt-12 pb-8 text-center text-muted-foreground text-sm">
+                    <p>GitStats Master Map // Ibrahim ElTablawy</p>
+                </footer>
+            </div>
         </div>
     );
 };
