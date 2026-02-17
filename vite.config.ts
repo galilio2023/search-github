@@ -8,29 +8,26 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
-    // This is a great safeguard against version conflicts.
     dedupe: ['react', 'react-dom'],
   },
   build: {
-    chunkSizeWarningLimit: 1000, // Increased limit for the larger vendor chunk
+    chunkSizeWarningLimit: 1200, // Increased limit for the larger vendor chunk
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // Group React and its ecosystem (Three.js libraries) into one chunk.
+            // Group React, Three.js, and their respective ecosystems into one chunk.
             // This is the definitive fix for the production race condition.
             if (
               id.includes('react') ||
               id.includes('react-dom') ||
+              id.includes('three') ||
               id.includes('@react-three/fiber') ||
               id.includes('@react-three/drei')
             ) {
               return 'react-vendor';
             }
             // Keep other heavy libraries in their own chunks for better caching.
-            if (id.includes('three')) {
-              return 'three-vendor';
-            }
             if (id.includes('@apollo/client')) {
               return 'apollo-vendor';
             }
